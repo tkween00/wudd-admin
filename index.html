@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ود - منصة الزواج الإسلامي المتكاملة</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800;900&display=swap">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+<nav class="navbar" id="navbar">
+  <div class="nav-inner">
+    <div class="nav-logo" onclick="navigate('home')">
+      <span class="logo-icon">
+        <svg viewBox="0 0 44 44" width="44" height="44">
+          <defs>
+            <linearGradient id="lgNav" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#F75C8E"/>
+              <stop offset="100%" stop-color="#D6336C"/>
+            </linearGradient>
+          </defs>
+          <circle cx="22" cy="22" r="21" fill="url(#lgNav)" stroke="#8B67D9" stroke-width="2"/>
+          <circle cx="22" cy="22" r="16" fill="none" stroke="#8B67D9" stroke-width="0.7" opacity="0.35"/>
+          <text x="22" y="29" text-anchor="middle" fill="#8B67D9" font-size="23" font-family="'Tajawal','Traditional Arabic','Scheherazade New',serif" font-weight="bold">و</text>
+        </svg>
+      </span>
+      <span class="logo-text">ود</span>
+    </div>
+    <div class="nav-links" id="navLinks">
+      <a href="#home" data-page="home">الرئيسية</a>
+      <a href="#dashboard" data-page="dashboard">لوحة التحكم</a>
+      <a href="#search" data-page="search">🔍 البحث</a>
+      <a href="#messages" data-page="messages">📩 الرسائل</a>
+      <a href="#compass" data-page="compass">🧬 التوافق</a>
+      <a href="#subscription" data-page="subscription">⚡الباقات</a>
+      <a href="#deposit" data-page="deposit">🛡️الضمان</a>
+      <a href="#warnings" data-page="warnings">⚠️إنذارات</a>
+      <a href="#flexibility" data-page="flexibility">🎯المرونة</a>
+      <a href="#reports" data-page="reports">⚠️بلاغات</a>
+      <a href="#support" data-page="support">🎫الدعم</a>
+      <a href="#admin" data-page="admin" id="navAdmin" style="display:none">⚙️الإدارة</a>
+    </div>
+    <div class="nav-actions">
+      <button class="btn btn-outline btn-sm" onclick="navigate('register')" id="navRegister">تسجيل</button>
+      <button class="btn btn-primary btn-sm" onclick="navigate('login')" id="navLogin">دخول</button>
+    </div>
+    <button class="mobile-menu-btn" onclick="toggleMobileMenu()">☰</button>
+  </div>
+</nav>
+
+<div id="appContent" class="main-content"></div>
+
+<div class="page-loading" id="pageLoading">
+  <div class="spinner"></div>
+</div>
+
+<script src="js/app.js"></script>
+</body>
+</html>

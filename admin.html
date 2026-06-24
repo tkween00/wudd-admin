@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>ود - لوحة الإدارة</title><link rel="stylesheet" href="css/styles.css"></head>
+<body>
+<nav class="navbar" id="navbar">
+  <div class="nav-inner">
+    <div class="nav-logo" onclick="navigate('home')">
+      <span class="logo-icon"><svg viewBox="0 0 44 44" width="44" height="44"><defs><linearGradient id="lgNav" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#F75C8E"/><stop offset="100%" stop-color="#D6336C"/></linearGradient></defs><circle cx="22" cy="22" r="21" fill="url(#lgNav)" stroke="#8B67D9" stroke-width="2"/><circle cx="22" cy="22" r="16" fill="none" stroke="#8B67D9" stroke-width="0.7" opacity="0.35"/><text x="22" y="29" text-anchor="middle" fill="#8B67D9" font-size="23" font-family="'Traditional Arabic','Scheherazade New','Amiri',serif" font-weight="bold">و</text></svg></span>
+      <span class="logo-text">ود</span>
+    </div>
+    <div class="nav-links" id="navLinks">
+      <a href="index.html" data-page="home">الرئيسية</a>
+      <a href="index.html#admin" data-page="admin" class="active">⚙️ لوحة الإدارة</a>
+    </div>
+    <div class="nav-actions">
+      <button class="btn btn-outline btn-sm" onclick="window.location='index.html#register'" id="navRegister">تسجيل</button>
+      <button class="btn btn-primary btn-sm" onclick="window.location='index.html#login'" id="navLogin">دخول</button>
+    </div>
+    <button class="mobile-menu-btn" onclick="document.getElementById('navLinks').classList.toggle('open')">☰</button>
+  </div>
+</nav>
+<div id="appContent" class="main-content"></div>
+<div class="page-loading" id="pageLoading"><div class="spinner"></div></div>
+<script src="js/app.js"></script>
+<script>
+  // Auto-login as admin and redirect
+  if (!isLoggedIn()) {
+    window.location.href = 'index.html#admin';
+  }
+</script>
+</body>
+</html>
