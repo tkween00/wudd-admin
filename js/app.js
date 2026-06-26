@@ -421,9 +421,38 @@ function renderHome() {
     </div>
   </section>
 
-  <footer class="footer">
-    <p>ود - منصة الزواج الإسلامي المتكاملة | ﷽ {وَمِنْ آيَاتِهِ أَنْ خَلَقَ لَكُم مِّنْ أَنفُسِكُمْ أَزْوَاجًا لِّتَسْكُنُوا إِلَيْهَا وَجَعَلَ بَيْنَكُم مَّوَدَّةً وَرَحْمَةً}</p>
-    <p style="margin-top:8px;opacity:0.6;font-size:12px">النموذج الأولي - 2026</p>
+  <footer class="footer" itemscope itemtype="https://schema.org/WPFooter">
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:24px;text-align:right;margin-bottom:16px">
+      <div>
+        <h4 style="color:var(--primary);margin-bottom:8px;font-size:14px">🕌 منصة ود</h4>
+        <ul style="list-style:none;padding:0;font-size:12px;line-height:2">
+          <li><a href="#home" data-page="home" style="color:var(--brown);text-decoration:none">الرئيسية</a></li>
+          <li><a href="#compass" data-page="compass" style="color:var(--brown);text-decoration:none">بوصلة التوافق</a></li>
+          <li><a href="#subscription" data-page="subscription" style="color:var(--brown);text-decoration:none">الباقات</a></li>
+          <li><a href="#search" data-page="search" style="color:var(--brown);text-decoration:none">البحث عن شريك</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4 style="color:var(--primary);margin-bottom:8px;font-size:14px">📜 المميزات</h4>
+        <ul style="list-style:none;padding:0;font-size:12px;line-height:2">
+          <li>🧬 بوصلة التوافق بالذكاء الاصطناعي</li>
+          <li>🤝 الوسيط الذكي للمحادثات</li>
+          <li>🛡️ نظام الضمان المالي</li>
+          <li>⚡ باقات مرنة</li>
+        </ul>
+      </div>
+      <div>
+        <h4 style="color:var(--primary);margin-bottom:8px;font-size:14px">📞 التواصل</h4>
+        <ul style="list-style:none;padding:0;font-size:12px;line-height:2">
+          <li><a href="#support" data-page="support" style="color:var(--brown);text-decoration:none">الدعم الفني</a></li>
+          <li><a href="#reports" data-page="reports" style="color:var(--brown);text-decoration:none">الإبلاغ عن مخالفة</a></li>
+        </ul>
+      </div>
+    </div>
+    <div style="border-top:1px solid rgba(0,0,0,0.08);padding-top:16px;text-align:center">
+      <p>ود - منصة الزواج الإسلامي المتكاملة | ﷽ {وَمِنْ آيَاتِهِ أَنْ خَلَقَ لَكُم مِّنْ أَنفُسِكُمْ أَزْوَاجًا لِّتَسْكُنُوا إِلَيْهَا وَجَعَلَ بَيْنَكُم مَّوَدَّةً وَرَحْمَةً}</p>
+      <p style="margin-top:8px;opacity:0.6;font-size:12px">النموذج الأولي © 2026 منصة ود – جميع الحقوق محفوظة</p>
+    </div>
   </footer>`;
 }
 
