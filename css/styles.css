@@ -506,6 +506,10 @@ tr:hover td { background: #FDF2F6; }
 .tab { flex: 1; padding: 12px 20px; text-align: center; cursor: pointer; font-weight: 600; background: white; color: var(--primary); transition: all 0.3s; font-size: 14px; }
 .tab.active { background: var(--primary); color: white; }
 .tab:hover:not(.active) { background: var(--primary-light); }
+.tab.tab-highlight { position: relative; }
+.tab.tab-highlight:not(.active) { background: var(--gold-light); color: var(--gold-dark); }
+.tab.tab-highlight:not(.active)::after { content: '•'; position: absolute; top: 4px; left: 4px; color: #C62828; font-size: 20px; animation: pulse 1.5s infinite; }
+@keyframes pulse { 0%,100% { opacity:1; } 50% { opacity:0.3; } }
 
 /* ========== MODAL ========== */
 .modal-overlay { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); z-index: 3000; justify-content: center; align-items: center; backdrop-filter: blur(4px); }

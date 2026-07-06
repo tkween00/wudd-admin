@@ -48,7 +48,18 @@ const AppState = {
     { id: 'platinum', name: 'بلاتيني', price: 99, period: 'شهري', features: ['جميع ميزات الذهبي', 'مدير زواج شخصي', 'تقييم توافق متقدم', 'تقرير شخصية', 'ضمان زواج'], popular: false, active: true }
   ],
   paymentTransactions: [],
-  contentReviews: []
+  contentReviews: [],
+  interactions: [],
+  searchPrefs: {
+    minAge: '',
+    maxAge: '',
+    maxDistance: '',
+    preferredEducation: '',
+    smokingPreference: '',
+    maritalStatusPreference: '',
+    countryPreference: ''
+  },
+  chatSessions: []
 };
 
 function loadState() {
@@ -195,6 +206,7 @@ function renderPage() {
   case 'reports': html = renderReports(); break;
   case 'admin': html = renderAdmin(); break;
   case 'support': html = renderUserSupport(); break;
+  case 'searchprefs': html = renderSearchPrefs(); break;
   default: html = renderHome();
   }
   container.innerHTML = `<div class="page-enter">${html}</div>`;
@@ -489,7 +501,7 @@ function renderRegister() {
           <div class="form-row">
             <div class="form-group">
               <label class="form-label">الجنس</label>
-              <select class="form-select" name="gender" required>
+              <select class="form-select" name="gender" required onchange="document.getElementById('hijabField').style.display=this.value==='female'?'':'none'">
                 <option value="">اختر</option>
                 <option value="male">ذكر</option>
                 <option value="female">أنثى</option>
@@ -575,6 +587,71 @@ function renderRegister() {
           </div>
         </div>
 
+        <div style="margin-top:16px">
+          <div style="display:flex;align-items:center;gap:8px;cursor:pointer;padding:10px 0;border-top:1px solid var(--cream);border-bottom:1px solid var(--cream)" onclick="toggleExtFields()">
+            <span style="font-size:14px;font-weight:600;color:var(--primary);flex:1">📋 تفاصيل إضافية (اختياري)</span>
+            <span id="extFieldsToggle" style="font-size:18px;color:var(--primary);transition:transform 0.3s">▼</span>
+          </div>
+          <div id="extFields" style="display:none;padding-top:12px">
+            <div class="form-group">
+              <label class="form-label">المؤهل التعليمي</label>
+              <select class="form-select" name="education">
+                <option value="">اختر</option>
+                <option value="ثانوي">ثانوي</option>
+                <option value="دبلوم">دبلوم</option>
+                <option value="بكالوريوس">بكالوريوس</option>
+                <option value="ماجستير">ماجستير</option>
+                <option value="دكتوراه">دكتوراه</option>
+              </select>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">المهنة</label>
+                <input class="form-input" name="job" placeholder="مثال: مهندس">
+              </div>
+              <div class="form-group">
+                <label class="form-label">الطول (سم)</label>
+                <input class="form-input" name="height" type="number" min="100" max="250" placeholder="170">
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">التدخين</label>
+                <select class="form-select" name="smoking">
+                  <option value="">اختر</option>
+                  <option value="لا">لا أدخن</option>
+                  <option value="نادراً">نادراً</option>
+                  <option value="أحياناً">أحياناً</option>
+                  <option value="مدخن">مدخن</option>
+                  <option value="أقلعت">أقلعت</option>
+                </select>
+              </div>
+              <div class="form-group" id="hijabField">
+                <label class="form-label">الحجاب</label>
+                <select class="form-select" name="hijab">
+                  <option value="">اختر</option>
+                  <option value="ملتزمة">ملتزمة بالحجاب</option>
+                  <option value="نقاب">نقاب</option>
+                  <option value="غير ملتزمة">غير ملتزمة</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">الالتزام بالصلاة</label>
+              <select class="form-select" name="prayer">
+                <option value="">اختر</option>
+                <option value="دائماً">أصلي الفروض الخمسة جميعها</option>
+                <option value="أغلبها">أغلب الأوقات</option>
+                <option value="بعضها">أحياناً</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">السيرة الذاتية / عن نفسي</label>
+              <textarea class="form-textarea" name="bio" rows="3" placeholder="اكتب نبذة عن نفسك، صفاتك، ما تبحث عنه في شريك الحياة..."></textarea>
+            </div>
+          </div>
+        </div>
+
         <div class="form-group">
           <label class="form-label">مستوى التوثيق المطلوب</label>
           <select class="form-select" name="verificationTier" id="verificationTier">
@@ -622,6 +699,15 @@ function initRegister() {
   }
 }
 
+function toggleExtFields() {
+  const el = document.getElementById('extFields');
+  const toggle = document.getElementById('extFieldsToggle');
+  if (!el) return;
+  const open = el.style.display !== 'block';
+  el.style.display = open ? 'block' : 'none';
+  if (toggle) toggle.style.transform = open ? 'rotate(180deg)' : '';
+}
+
 function handleRegister(e) {
   e.preventDefault();
   const form = e.target;
@@ -637,6 +723,14 @@ function handleRegister(e) {
     age: data.get('age'),
     maritalStatus: data.get('maritalStatus') || 'single',
     verificationTier: data.get('verificationTier'),
+    // Extended profile fields
+    education: data.get('education') || '',
+    job: data.get('job') || '',
+    height: data.get('height') || '',
+    smoking: data.get('smoking') || '',
+    hijab: data.get('hijab') || '',
+    prayer: data.get('prayer') || '',
+    bio: data.get('bio') || '',
     isLoggedIn: true,
     registeredAt: new Date().toISOString(),
     journeyStage: 1,
@@ -1126,16 +1220,33 @@ function renderDashboard() {
         </div>`}
       </div>
 
-      <div class="card">
-        <h3 style="color:var(--primary);margin-bottom:16px">🛡️ ذكاء ود</h3>
-        <div style="background:var(--gold-light);padding:16px;border-radius:var(--radius-sm)">
-          <p style="font-weight:600;color:var(--brown-dark)">💡 مؤشر جاهزيتك للزواج</p>
-          <p style="font-size:14px;color:var(--brown);margin-top:8px">
-            بناءً على بياناتك الحالية، جاهزيتك للزواج تقدر بـ 
-            <strong style="color:var(--primary);font-size:24px">${progress}%</strong>.
-            ${progress < 50 ? 'ننصحك بإكمال مراحل التأهيل أولاً.' : 'أنت على الطريق الصحيح!'}
-          </p>
+      <div class="card" style="margin-top:20px">
+        <h3 style="color:var(--primary);margin-bottom:16px">📊 إحصائيات ملفك الشخصي</h3>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+          <div style="padding:16px;background:var(--cream);border-radius:var(--radius-sm);text-align:center">
+            <div style="font-size:24px;font-weight:700;color:${getCompletionColor(calcProfileCompletion(u))}">${calcProfileCompletion(u)}%</div>
+            <div style="font-size:12px;color:var(--brown)">اكتمال الملف</div>
+            <div style="height:4px;background:#E0D5C5;border-radius:4px;margin-top:6px;overflow:hidden">
+              <div style="height:100%;width:${calcProfileCompletion(u)}%;background:${getCompletionColor(calcProfileCompletion(u))};border-radius:4px"></div>
+            </div>
+            <button class="btn btn-sm btn-ghost" style="margin-top:6px;font-size:11px" onclick="navigate('profile')">✏️ تحسين</button>
+          </div>
+          <div style="padding:16px;background:var(--primary-light);border-radius:var(--radius-sm);text-align:center">
+            <div style="font-size:24px;font-weight:700;color:var(--primary)">${progress}%</div>
+            <div style="font-size:12px;color:var(--brown)">جاهزية الرحلة</div>
+            <div style="height:4px;background:#E0D5C5;border-radius:4px;margin-top:6px;overflow:hidden">
+              <div style="height:100%;width:${progress}%;background:var(--primary);border-radius:4px"></div>
+            </div>
+            <button class="btn btn-sm btn-ghost" style="margin-top:6px;font-size:11px" onclick="navigate('compass')">🚀 متابعة</button>
+          </div>
         </div>
+        ${(AppState.interactions || []).filter(i => i.type === 'like' && i.status === 'pending' && i.targetId !== u.email).length > 0 ? `
+        <div class="card card-gold" style="margin-top:12px;padding:12px;cursor:pointer" onclick="navigate('messages')">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <div><strong>💚 إعجابات استقبلتها</strong><br><span style="font-size:12px;color:var(--brown)">لديك ${(AppState.interactions || []).filter(i => i.type === 'like' && i.status === 'pending' && i.targetId !== u.email).length} إعجاباً جديداً</span></div>
+            <span style="font-size:20px;color:var(--gold)">←</span>
+          </div>
+        </div>` : ''}
       </div>
 
       ${u.type === 'family' ? `
@@ -1178,6 +1289,11 @@ function renderDashboard() {
             <div style="font-size:28px;margin-bottom:4px">🔔</div>
             <div style="font-size:13px;font-weight:600;color:var(--brown-dark)">الإشعارات</div>
             <div style="font-size:11px;color:var(--brown);opacity:0.7">إعدادات التنبيهات</div>
+          </div>
+          <div class="card" style="padding:16px;cursor:pointer;text-align:center;background:var(--cream)" onclick="navigate('searchprefs')">
+            <div style="font-size:28px;margin-bottom:4px">🎯</div>
+            <div style="font-size:13px;font-weight:600;color:var(--brown-dark)">تفضيلات البحث</div>
+            <div style="font-size:11px;color:var(--brown);opacity:0.7">حدد معايير شريكك المفضل</div>
           </div>
           <div class="card" style="padding:16px;cursor:pointer;text-align:center;background:var(--cream)" onclick="navigate('reports')">
             <div style="font-size:28px;margin-bottom:4px">⚠️</div>
@@ -1790,21 +1906,61 @@ function initSearch() {
   applySearch();
 }
 
+/* ========== PROFILE COMPLETION ========== */
+function calcProfileCompletion(user) {
+  const fields = [
+    user.name, user.email, user.phone, user.country, user.city,
+    user.age, user.maritalStatus, user.education, user.job, user.height,
+    user.smoking, user.prayer, user.bio
+  ];
+  if (user.gender === 'female') fields.push(user.hijab);
+  const filled = fields.filter(f => f && f !== '' && f !== 'single').length;
+  const total = fields.length;
+  return Math.round((filled / total) * 100);
+}
+
+function getCompletionColor(pct) {
+  if (pct >= 80) return 'var(--primary)';
+  if (pct >= 50) return 'var(--gold)';
+  return '#C62828';
+}
+function getCompletionEmoji(pct) {
+  if (pct >= 80) return '🌟';
+  if (pct >= 50) return '💪';
+  return '📋';
+}
+
 /* ========== PROFILE ========== */
 function renderProfile() {
   if (!isLoggedIn()) return emptyState('🔒', 'الرجاء تسجيل الدخول', '', 'login');
   
   const u = AppState.user;
+  const compPct = calcProfileCompletion(u);
   return `
   <div class="section">
-    <div class="auth-container fade-in" style="max-width:500px">
-      <h2>الملف الشخصي</h2>
-      <p class="subtitle">عرض وتعديل بياناتك في ود</p>
+    <div class="auth-container fade-in" style="max-width:550px">
       <div style="text-align:center;margin-bottom:24px">
-        <div class="avatar-circle" style="width:100px;height:100px;font-size:48px;margin:0 auto 12px">${u.gender === 'female' ? '👩' : '👨'}</div>
+        <div style="position:relative;display:inline-block">
+          <div class="avatar-circle" style="width:100px;height:100px;font-size:48px;margin:0 auto 12px">${u.gender === 'female' ? '👩' : '👨'}</div>
+          <div style="position:absolute;bottom:10px;right:-5px;font-size:22px">${getCompletionEmoji(compPct)}</div>
+        </div>
         <h3 style="color:var(--primary);font-size:22px">${u.name}</h3>
         <span class="verification-tier tier-${u.verificationTier}">${u.verificationTier === 'platinum' ? '✦' : u.verificationTier === 'gold' ? '✦' : '✦'} ${u.verificationTier === 'platinum' ? 'بلاتيني' : u.verificationTier === 'gold' ? 'ذهبي' : 'فضي'}</span>
       </div>
+
+      <div style="margin-bottom:20px;padding:16px;background:var(--cream);border-radius:var(--radius-sm)">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+          <span style="font-size:13px;font-weight:600;color:var(--brown-dark)">${getCompletionEmoji(compPct)} اكتمال الملف الشخصي</span>
+          <span style="font-size:15px;font-weight:700;color:${getCompletionColor(compPct)}">${compPct}%</span>
+        </div>
+        <div style="height:8px;background:#E0D5C5;border-radius:10px;overflow:hidden">
+          <div style="height:100%;width:${compPct}%;background:${getCompletionColor(compPct)};border-radius:10px;transition:width 0.5s"></div>
+        </div>
+        <p style="font-size:11px;color:var(--brown);opacity:0.7;margin-top:4px">
+          ${compPct < 50 ? 'أضف المزيد من المعلومات لزيادة فرص التوافق' : compPct < 80 ? 'ملفك في الطريق الصحيح! أضف التفاصيل المتبقية' : '🌟 ملف متكامل - فرص توافق ممتازة!'}
+        </p>
+      </div>
+
       <div class="card-soft" style="padding:20px;border-radius:var(--radius);margin-bottom:20px">
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;font-size:14px">
           <div><strong>البريد:</strong> ${u.email || '—'}</div>
@@ -1812,15 +1968,231 @@ function renderProfile() {
           <div><strong>الدولة:</strong> ${u.country || '—'}</div>
           <div><strong>المدينة:</strong> ${u.city || '—'}</div>
           <div><strong>العمر:</strong> ${u.age || '—'}</div>
+          <div><strong>الحالة:</strong> ${u.maritalStatus === 'single' ? 'أعزب' : u.maritalStatus === 'divorced' ? 'مطلق' : u.maritalStatus === 'widowed' ? 'أرمل' : u.maritalStatus || '—'}</div>
+          <div><strong>التعليم:</strong> ${u.education || '—'}</div>
+          <div><strong>المهنة:</strong> ${u.job || '—'}</div>
+          <div><strong>الطول:</strong> ${u.height ? u.height + ' سم' : '—'}</div>
+          <div><strong>التدخين:</strong> ${u.smoking || '—'}</div>
+          ${u.gender === 'female' ? `<div><strong>الحجاب:</strong> ${u.hijab || '—'}</div>` : ''}
+          <div><strong>الصلاة:</strong> ${u.prayer || '—'}</div>
           <div><strong>النوع:</strong> ${u.type === 'family' ? 'عائلة' : 'فرد'}</div>
+          ${u.type === 'family' ? `<div><strong>الأبناء:</strong> ${u.childrenCount || '—'}</div>` : ''}
         </div>
+        ${u.bio ? `
+        <div style="margin-top:12px;padding-top:12px;border-top:1px solid #F0E8E8">
+          <strong style="font-size:13px">📝 عن نفسي:</strong>
+          <p style="font-size:13px;color:var(--brown);margin-top:6px;line-height:1.6">${u.bio}</p>
+        </div>` : ''}
       </div>
       <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
-        <button class="btn btn-primary" onclick="showToast('✓ تم حفظ التعديلات')">💾 حفظ التعديلات</button>
+        <button class="btn btn-primary" onclick="showEditProfileModal()">✏️ تعديل الملف الشخصي</button>
         <button class="btn btn-ghost" onclick="navigate('dashboard')">العودة للوحة التحكم</button>
       </div>
     </div>
   </div>`;
+}
+
+function showEditProfileModal() {
+  const u = AppState.user;
+  const sel = (v) => v ? 'selected' : '';
+  const countryOpts = ['SA','AE','QA','KW','BH','OM','EG','JO','IQ','SY','PS','LB','MA','DZ','TN','LY','SD','YE','Other'].map(c => {
+    const names = {SA:'السعودية',AE:'الإمارات',QA:'قطر',KW:'الكويت',BH:'البحرين',OM:'عُمان',EG:'مصر',JO:'الأردن',IQ:'العراق',SY:'سوريا',PS:'فلسطين',LB:'لبنان',MA:'المغرب',DZ:'الجزائر',TN:'تونس',LY:'ليبيا',SD:'السودان',YE:'اليمن',Other:'أخرى'};
+    return `<option value="${c}" ${sel(u.country === c)}>${names[c]||c}</option>`;
+  }).join('');
+  const eduOpts = ['ثانوي','دبلوم','بكالوريوس','ماجستير','دكتوراه'].map(e => `<option value="${e}" ${sel(u.education === e)}>${e}</option>`).join('');
+  const smokeOpts = ['لا','نادراً','أحياناً','مدخن','أقلعت'].map(e => `<option value="${e}" ${sel(u.smoking === e)}>${e === 'لا' ? 'لا أدخن' : e}</option>`).join('');
+  const hijabOpts = ['ملتزمة','نقاب','غير ملتزمة'].map(e => `<option value="${e}" ${sel(u.hijab === e)}>${e}</option>`).join('');
+  const prayerOpts = ['دائماً','أغلبها','بعضها'].map(e => `<option value="${e}" ${sel(u.prayer === e)}>${e === 'دائماً' ? 'أصلي الفروض الخمسة جميعها' : e === 'أغلبها' ? 'أغلب الأوقات' : 'أحياناً'}</option>`).join('');
+  const statusOpts = [
+    {v:'single',l:'أعزب/عزباء'},{v:'divorced',l:'مطلق/مطلقة'},{v:'widowed',l:'أرمل/أرملة'}
+  ].map(s => `<option value="${s.v}" ${sel(u.maritalStatus === s.v)}>${s.l}</option>`).join('');
+
+  showModal(`
+    <h3>✏️ تعديل الملف الشخصي</h3>
+    <form onsubmit="saveProfileEdit(event)" style="margin-top:12px">
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">الاسم</label>
+          <input class="form-input" name="name" value="${u.name || ''}" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">العمر</label>
+          <input class="form-input" name="age" type="number" min="18" max="80" value="${u.age || ''}">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">الدولة</label>
+          <select class="form-select" name="country">
+            <option value="">اختر</option>
+            ${countryOpts}
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">المدينة</label>
+          <input class="form-input" name="city" value="${u.city || ''}">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">الحالة الاجتماعية</label>
+          <select class="form-select" name="maritalStatus">
+            ${statusOpts}
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">التعليم</label>
+          <select class="form-select" name="education">
+            <option value="">اختر</option>
+            ${eduOpts}
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">المهنة</label>
+          <input class="form-input" name="job" value="${u.job || ''}">
+        </div>
+        <div class="form-group">
+          <label class="form-label">الطول (سم)</label>
+          <input class="form-input" name="height" type="number" min="100" max="250" value="${u.height || ''}">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">التدخين</label>
+          <select class="form-select" name="smoking">
+            <option value="">اختر</option>
+            ${smokeOpts}
+          </select>
+        </div>
+        <div class="form-group" id="editHijabField" style="display:${u.gender === 'female' ? '' : 'none'}">
+          <label class="form-label">الحجاب</label>
+          <select class="form-select" name="hijab">
+            <option value="">اختر</option>
+            ${hijabOpts}
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">الالتزام بالصلاة</label>
+        <select class="form-select" name="prayer">
+          <option value="">اختر</option>
+          ${prayerOpts}
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">السيرة الذاتية / عن نفسي</label>
+        <textarea class="form-textarea" name="bio" rows="3">${u.bio || ''}</textarea>
+      </div>
+      <div style="display:flex;gap:12px;margin-top:16px">
+        <button type="submit" class="btn btn-primary">💾 حفظ</button>
+        <button type="button" class="btn btn-outline" onclick="hideModal()">إلغاء</button>
+      </div>
+    </form>
+  `);
+}
+
+function saveProfileEdit(e) {
+  e.preventDefault();
+  const data = new FormData(e.target);
+  const u = AppState.user;
+  const fields = ['name','age','country','city','maritalStatus','education','job','height','smoking','hijab','prayer','bio'];
+  fields.forEach(f => { if (data.get(f) !== null) u[f] = data.get(f); });
+  saveState();
+  hideModal();
+  renderPage();
+  showToast('✓ تم حفظ التعديلات بنجاح');
+}
+
+/* ========== SEARCH PREFERENCES ========== */
+function renderSearchPrefs() {
+  if (!isLoggedIn()) return emptyState('🔒', 'الرجاء تسجيل الدخول', '', 'login');
+  const p = AppState.searchPrefs || {};
+  return `
+  <div class="section">
+    <div class="auth-container fade-in" style="max-width:550px">
+      <div style="text-align:center;margin-bottom:24px">
+        <div style="font-size:48px;margin-bottom:8px">🎯</div>
+        <h2 style="color:var(--primary);font-size:26px">تفضيلات البحث</h2>
+        <p style="color:var(--brown);opacity:0.7">حدد معايير شريك الحياة المثالي لتحصل على توصيات أدق</p>
+      </div>
+      <form onsubmit="saveSearchPrefs(event)" style="background:var(--cream);padding:24px;border-radius:var(--radius-sm)">
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">العمر من</label>
+            <input class="form-input" name="minAge" type="number" min="18" max="80" value="${p.minAge || ''}" placeholder="18">
+          </div>
+          <div class="form-group">
+            <label class="form-label">العمر إلى</label>
+            <input class="form-input" name="maxAge" type="number" min="18" max="80" value="${p.maxAge || ''}" placeholder="60">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">أقصى مسافة (كم)</label>
+            <input class="form-input" name="maxDistance" type="number" min="0" max="50000" value="${p.maxDistance || ''}" placeholder="500">
+          </div>
+          <div class="form-group">
+            <label class="form-label">الحالة الاجتماعية المفضلة</label>
+            <select class="form-select" name="maritalStatusPreference">
+              <option value="">الكل</option>
+              <option value="single" ${p.maritalStatusPreference === 'single' ? 'selected' : ''}>أعزب/عزباء</option>
+              <option value="divorced" ${p.maritalStatusPreference === 'divorced' ? 'selected' : ''}>مطلق/مطلقة</option>
+              <option value="widowed" ${p.maritalStatusPreference === 'widowed' ? 'selected' : ''}>أرمل/أرملة</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">المؤهل التعليمي المفضل</label>
+            <select class="form-select" name="preferredEducation">
+              <option value="">الكل</option>
+              ${['ثانوي','دبلوم','بكالوريوس','ماجستير','دكتوراه'].map(e => `<option value="${e}" ${p.preferredEducation === e ? 'selected' : ''}>${e}</option>`).join('')}
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">تفضيل التدخين</label>
+            <select class="form-select" name="smokingPreference">
+              <option value="">الكل</option>
+              <option value="no" ${p.smokingPreference === 'no' ? 'selected' : ''}>غير مدخن</option>
+              <option value="indifferent" ${p.smokingPreference === 'indifferent' ? 'selected' : ''}>لا يهم</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">الدولة المفضلة</label>
+          <select class="form-select" name="countryPreference">
+            <option value="">الكل</option>
+            ${['SA','AE','QA','KW','BH','OM','EG','JO','IQ','SY','PS','LB','MA','DZ','TN','LY','SD','YE'].map(c => `<option value="${c}" ${p.countryPreference === c ? 'selected' : ''}>${c === 'SA' ? 'السعودية' : c === 'AE' ? 'الإمارات' : c === 'QA' ? 'قطر' : c === 'KW' ? 'الكويت' : c === 'BH' ? 'البحرين' : c === 'OM' ? 'عُمان' : c === 'EG' ? 'مصر' : c === 'JO' ? 'الأردن' : c === 'IQ' ? 'العراق' : c === 'SY' ? 'سوريا' : c === 'PS' ? 'فلسطين' : c === 'LB' ? 'لبنان' : c === 'MA' ? 'المغرب' : c === 'DZ' ? 'الجزائر' : c === 'TN' ? 'تونس' : c === 'LY' ? 'ليبيا' : c === 'SD' ? 'السودان' : c === 'YE' ? 'اليمن' : c}</option>`).join('')}
+          </select>
+        </div>
+        <div style="margin-top:8px">
+          <p style="font-size:12px;color:var(--brown);opacity:0.7">💡 سيتم استخدام هذه التفضيلات لتحسين نتائج البحث وتصفية التوصيات تلقائياً</p>
+        </div>
+        <div style="display:flex;gap:12px;margin-top:20px">
+          <button type="submit" class="btn btn-primary" style="flex:1;justify-content:center">💾 حفظ التفضيلات</button>
+          <button type="button" class="btn btn-ghost" onclick="navigate('search')">🔍 تطبيق على البحث</button>
+        </div>
+      </form>
+      <div style="text-align:center;margin-top:16px">
+        <button class="btn btn-outline btn-sm" onclick="navigate('dashboard')">← العودة</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+function saveSearchPrefs(e) {
+  e.preventDefault();
+  const data = new FormData(e.target);
+  const p = AppState.searchPrefs || {};
+  ['minAge','maxAge','maxDistance','maritalStatusPreference','preferredEducation','smokingPreference','countryPreference'].forEach(f => {
+    const val = data.get(f);
+    if (val !== null) p[f] = val;
+  });
+  AppState.searchPrefs = p;
+  saveState();
+  showToast('✓ تم حفظ تفضيلات البحث');
 }
 
 /* ========== PROPOSAL ROOM ========== */
@@ -2182,6 +2554,7 @@ function renderMessages() {
   
   const msgs = AppState.messages || [];
   const interests = AppState.interests || [];
+  const incomingLikes = getIncomingLikes();
   const s = AppState.subscription;
 
   return `
@@ -2195,7 +2568,8 @@ function renderMessages() {
 
     <div class="tabs" style="margin-bottom:20px">
       <div class="tab active" onclick="switchMsgTab('inbox', this)">📩 الرسائل (${msgs.length})</div>
-      <div class="tab" onclick="switchMsgTab('interests', this)">💚 الإعجابات (${interests.length})</div>
+      <div class="tab" onclick="switchMsgTab('sentLikes', this)">💚 إعجاباتي (${interests.length})</div>
+      <div class="tab ${incomingLikes.length > 0 ? 'tab-highlight' : ''}" onclick="switchMsgTab('incomingLikes', this)">💝 من أعجب بي (${incomingLikes.length})</div>
     </div>
 
     <div id="inboxTab">
@@ -2224,11 +2598,11 @@ function renderMessages() {
       </div>`}
     </div>
 
-    <div id="interestsTab" style="display:none">
+    <div id="sentLikesTab" style="display:none">
       ${interests.length === 0 ? `
       <div class="empty-state">
         <div class="icon" style="opacity:0.2">💚</div>
-        <h3>لا توجد إعجابات بعد</h3>
+        <h3>لم تبدِ إعجابك بعد</h3>
         <p style="color:var(--brown);opacity:0.6)">أظهر اهتمامك بالأعضاء من صفحة البحث وسيظهرون هنا</p>
         <button class="btn btn-primary" onclick="navigate('search')">🔍 استعرض المقترحات</button>
       </div>` : `
@@ -2246,6 +2620,35 @@ function renderMessages() {
         `).join('')}
       </div>`}
     </div>
+
+    <div id="incomingLikesTab" style="display:none">
+      ${incomingLikes.length === 0 ? `
+      <div class="empty-state">
+        <div class="icon" style="opacity:0.2">💝</div>
+        <h3>لا توجد إعجابات واردة</h3>
+        <p style="color:var(--brown);opacity:0.6)">عندما يُعجب بك أحد الأعضاء ستظهر هنا لتقرر القبول أو الرفض</p>
+        <button class="btn btn-primary" onclick="navigate('search')">🔍 تصفح الأعضاء</button>
+      </div>` : `
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px;max-width:800px;margin:0 auto">
+        ${incomingLikes.map(i => `
+          <div class="card" style="text-align:center;border:2px solid ${i.status === 'pending' ? 'var(--gold)' : i.status === 'accepted' ? 'var(--primary)' : '#eee'}">
+            <div style="font-size:48px;margin-bottom:8px">${i.fromName ? (i.gender || '👤') : '👤'}</div>
+            <div style="font-weight:600;font-size:16px;color:var(--primary)">${i.fromName}</div>
+            <div style="font-size:12px;color:var(--brown);margin:4px 0">${new Date(i.date).toLocaleDateString('ar-SA')}</div>
+            <div style="margin-top:4px">
+              <span style="font-size:12px;padding:3px 12px;border-radius:50px;background:${i.status === 'pending' ? 'var(--gold-light)' : i.status === 'accepted' ? 'var(--primary-light)' : '#F5F5F5'};color:${i.status === 'pending' ? 'var(--gold-dark)' : i.status === 'accepted' ? 'var(--primary)' : '#999'}">
+                ${i.status === 'pending' ? 'في انتظار ردك' : i.status === 'accepted' ? '✅ تم القبول' : '❌ تم الرفض'}
+              </span>
+            </div>
+            ${i.status === 'pending' ? `
+            <div style="display:flex;gap:8px;justify-content:center;margin-top:12px">
+              <button class="btn btn-primary btn-sm" onclick="respondToLike(${i.id}, true)">✅ قبول</button>
+              <button class="btn btn-outline btn-sm" onclick="respondToLike(${i.id}, false)">❌ رفض</button>
+            </div>` : ''}
+          </div>
+        `).join('')}
+      </div>`}
+    </div>
   </div>`;
 }
 
@@ -2253,27 +2656,88 @@ function switchMsgTab(tab, el) {
   document.querySelectorAll('.tabs .tab').forEach(t => t.classList.remove('active'));
   if (el) el.classList.add('active');
   document.getElementById('inboxTab').style.display = tab === 'inbox' ? 'block' : 'none';
-  document.getElementById('interestsTab').style.display = tab === 'interests' ? 'block' : 'none';
+  document.getElementById('sentLikesTab').style.display = tab === 'sentLikes' ? 'block' : 'none';
+  document.getElementById('incomingLikesTab').style.display = tab === 'incomingLikes' ? 'block' : 'none';
 }
 
 function addInterest(profileId) {
   const p = mockProfiles.find(x => x.id === profileId);
   if (!p || !isLoggedIn()) return;
-  if (!AppState.interests) AppState.interests = [];
-  if (AppState.interests.find(x => x.id === profileId)) {
+  const u = AppState.user;
+  if (!AppState.interactions) AppState.interactions = [];
+  // Check existing
+  const existing = AppState.interactions.find(x => x.fromId === u.email && x.targetId === profileId && x.type === 'like');
+  if (existing) {
     showToast('💚 سبق وأبديت إعجابك بهذا العضو');
     return;
   }
-  AppState.interests.push({ ...p });
+  AppState.interactions.push({
+    id: Date.now(),
+    type: 'like',
+    fromId: u.email,
+    fromName: u.name,
+    targetId: profileId,
+    targetName: p.name,
+    status: 'pending',
+    date: new Date().toISOString()
+  });
   saveState();
+  // Also add to legacy interests list for backward compat
+  if (!AppState.interests) AppState.interests = [];
+  if (!AppState.interests.find(x => x.id === profileId)) {
+    AppState.interests.push({ ...p });
+  }
   showToast(`💚 تم إبداء الإعجاب بـ ${p.name}`);
+  // Check if it's mutual
+  const mutual = AppState.interactions.find(x => x.type === 'like' && x.status === 'pending' && x.fromId !== u.email && x.targetName === u.name);
+  if (mutual) {
+    setTimeout(() => showToast(`🎉 توافق متبادل! ${mutual.fromName} أعجب بك أيضاً`, 'gold'), 1000);
+  }
 }
 
 function removeInterest(id) {
   AppState.interests = (AppState.interests || []).filter(x => x.id !== id);
+  if (AppState.interactions) {
+    AppState.interactions = AppState.interactions.filter(x => !(x.type === 'like' && x.targetId === id && x.fromId === AppState.user?.email));
+  }
   saveState();
   renderPage();
   showToast('✓ تم إلغاء الإعجاب');
+}
+
+function getIncomingLikes() {
+  if (!isLoggedIn()) return [];
+  const u = AppState.user;
+  // Find interactions where someone liked the current user
+  // Since we use mockProfiles, we check targetName matches user name
+  // In a real app, this would be by user ID
+  return (AppState.interactions || []).filter(i =>
+    i.type === 'like' &&
+    i.status === 'pending' &&
+    i.targetName === u.name &&
+    i.fromId !== u.email
+  );
+}
+
+function respondToLike(interactionId, accept) {
+  const i = (AppState.interactions || []).find(x => x.id === interactionId);
+  if (!i) return;
+  i.status = accept ? 'accepted' : 'rejected';
+  saveState();
+  if (accept) {
+    showToast(`🎉 تم قبول الإعجاب من ${i.fromName}! تم فتح قناة تواصل`, 'gold');
+    // Auto-create a message thread
+    if (AppState.messages) {
+      AppState.messages.push({
+        id: Date.now(), from: i.fromName, to: AppState.user?.name,
+        msg: '🎉 توافق متبادل! يمكنكما التواصل الآن', date: new Date().toISOString(),
+        status: 'مقبول', via: 'الوسيط الذكي'
+      });
+    }
+  } else {
+    showToast(`✓ تم رفض الإعجاب من ${i.fromName}`);
+  }
+  renderPage();
 }
 
 /* ========== نظام الإبلاغ ========== */
